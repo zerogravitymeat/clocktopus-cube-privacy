@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Clocktopus Cube challenge</title>
+<meta property="og:title" content="Clocktopus Cube 도전장 · Challenge">
+<meta property="og:description" content="같은 스크램블로 겨뤄 보세요 · Race on the same scrambles">
+<style>
+  :root { color-scheme: light dark; --bg:#f4f2fb; --card:#fff; --text:#1d1b26; --sub:#6c6880; --line:#0001; --accent:#3426b0; --onAccent:#fff; --gold:#f2b705; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14121c; --card:#1f1c2b; --text:#efedf7; --sub:#a29eb5; --line:#fff1; --accent:#8b7ff0; --onAccent:#14121c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system, "Pretendard", "Apple SD Gothic Neo", "Hiragino Sans", sans-serif; line-height:1.5; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 56px; }
+  .brand { font-weight:700; color:var(--sub); font-size:14px; margin-bottom:12px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .meta { color:var(--sub); font-size:14px; margin-bottom:20px; }
+  .card { background:var(--card); border-radius:20px; padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 10px; color:var(--sub); }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; border:none; border-radius:16px; padding:14px; font-size:16px; font-weight:700; cursor:pointer; margin-bottom:10px; font-family:inherit; }
+  .primary { background:var(--accent); color:var(--onAccent); }
+  .secondary { background:var(--card); color:var(--text); }
+  .scr { display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); }
+  .scr:first-of-type { border-top:none; }
+  .no { color:var(--sub); font-weight:700; min-width:22px; }
+  .scr code { flex:1; font-family:ui-monospace, Menlo, monospace; font-size:15px; word-break:break-word; }
+  .copy { border:none; background:var(--line); color:var(--text); border-radius:10px; padding:6px 10px; font-size:13px; cursor:pointer; font-family:inherit; white-space:nowrap; }
+  .entry { padding:10px 0; border-top:1px solid var(--line); }
+  .entry:first-of-type { border-top:none; }
+  .row { display:flex; justify-content:space-between; gap:10px; font-weight:700; }
+  .rank { color:var(--sub); margin-right:6px; }
+  .rank.first { color:var(--gold); }
+  .times { color:var(--sub); font-size:13px; font-family:ui-monospace, Menlo, monospace; margin-top:2px; }
+  .hidden { color:var(--sub); }
+  .error { text-align:center; padding:40px 16px; }
+  .muted { color:var(--sub); font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Clocktopus Cube</div>
+  <div id="view" hidden>
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <a class="btn primary" id="open" href="#"></a>
+    <a class="btn secondary" id="get" href="https://play.google.com/store/apps/details?id=io.github.zerogravitymeat.clocktopuscube"></a>
+    <div class="card"><h2 id="scrTitle"></h2><div id="scrambles"></div></div>
+    <div class="card"><h2 id="resTitle"></h2><div id="entries"></div>
+      <button class="btn secondary" id="reveal" hidden></button></div>
+    <p class="muted" id="note"></p>
+  </div>
+  <div id="fail" class="error" hidden><h1 id="failTitle"></h1><p class="muted" id="failText"></p></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    ko: { title:'{name}님의 {puzzle} 도전장', single:'단일', ao5:'5회 평균', insp:'미리보기 {s}초', noInsp:'미리보기 없음', open:'앱에서 열기', get:'Google Play에서 받기', scr:'스크램블', res:'기록', copy:'복사', copied:'복사됨', hidden:'가린 기록', reveal:'기록 보기', note:'다른 타이머로 풀어도 좋아요. 이 페이지는 링크 안의 내용을 어디에도 보내지 않아요.', broken:'도전장 링크를 읽을 수 없어요', brokenText:'링크가 잘리지 않았는지 확인해 주세요.', newer:'이 도전장은 새 버전 앱에서 만들어졌어요', newerText:'앱을 업데이트한 뒤 열어 주세요.', avg:'평균', smart:'스마트', manual:'직접 입력' },
+    en: { title:"{name}'s {puzzle} challenge", single:'Single', ao5:'Average of 5', insp:'{s}s inspection', noInsp:'No inspection', open:'Open in the app', get:'Get it on Google Play', scr:'Scrambles', res:'Times', copy:'Copy', copied:'Copied', hidden:'Hidden', reveal:'Show times', note:'Feel free to use any timer. This page never sends the link contents anywhere.', broken:"Can't read this challenge link", brokenText:"Check that the link wasn't cut off.", newer:'This challenge was made with a newer app', newerText:'Update the app, then open it again.', avg:'avg', smart:'Smart', manual:'Typed' },
+    es: { title:'Desafío de {puzzle} de {name}', single:'Single', ao5:'Media de 5', insp:'Inspección {s} s', noInsp:'Sin inspección', open:'Abrir en la app', get:'Disponible en Google Play', scr:'Mezclas', res:'Tiempos', copy:'Copiar', copied:'Copiado', hidden:'Oculto', reveal:'Ver tiempos', note:'Puedes usar cualquier temporizador. Esta página no envía el contenido del enlace a ningún sitio.', broken:'No se puede leer el enlace del desafío', brokenText:'Comprueba que no esté cortado.', newer:'Este desafío se creó con una versión más nueva', newerText:'Actualiza la app y ábrelo de nuevo.', avg:'media', smart:'Smart', manual:'Manual' },
+    de: { title:'{puzzle}-Herausforderung von {name}', single:'Single', ao5:'Average of 5', insp:'{s} s Inspektion', noInsp:'Keine Inspektion', open:'In der App öffnen', get:'Jetzt bei Google Play', scr:'Scrambles', res:'Zeiten', copy:'Kopieren', copied:'Kopiert', hidden:'Verborgen', reveal:'Zeiten anzeigen', note:'Du kannst jeden Timer benutzen. Diese Seite sendet den Inhalt des Links nirgendwohin.', broken:'Der Link kann nicht gelesen werden', brokenText:'Prüfe, ob er vollständig ist.', newer:'Diese Herausforderung stammt aus einer neueren App', newerText:'Aktualisiere die App und öffne sie erneut.', avg:'Ø', smart:'Smart', manual:'Manuell' },
+    pt: { title:'Desafio de {puzzle} de {name}', single:'Single', ao5:'Média de 5', insp:'Inspeção {s}s', noInsp:'Sem inspeção', open:'Abrir no app', get:'Disponível no Google Play', scr:'Embaralhamentos', res:'Tempos', copy:'Copiar', copied:'Copiado', hidden:'Oculto', reveal:'Ver tempos', note:'Use qualquer timer. Esta página não envia o conteúdo do link para lugar nenhum.', broken:'Não foi possível ler o link do desafio', brokenText:'Verifique se ele não foi cortado.', newer:'Este desafio foi criado em um app mais novo', newerText:'Atualize o app e abra de novo.', avg:'média', smart:'Smart', manual:'Manual' },
+    ja: { title:'{name}さんの{puzzle}チャレンジ', single:'単発', ao5:'5回平均', insp:'インスペクション{s}秒', noInsp:'インスペクションなし', open:'アプリで開く', get:'Google Play で手に入れよう', scr:'スクランブル', res:'記録', copy:'コピー', copied:'コピーしました', hidden:'非表示', reveal:'記録を見る', note:'ほかのタイマーで解いてもかまいません。このページはリンクの内容をどこにも送りません。', broken:'チャレンジのリンクを読めません', brokenText:'リンクが途中で切れていないか確認してください。', newer:'このチャレンジは新しいアプリで作られました', newerText:'アプリを更新してから開いてください。', avg:'平均', smart:'スマート', manual:'手入力' }
+  };
+  var PUZZLES = { '222':'2x2', '333':'3x3', '444':'4x4', '555':'5x5', '666':'6x6', '777':'7x7', pyram:'Pyraminx', skewb:'Skewb', minx:'Megaminx', sq1:'Square-1', fto:'FTO', clock:'Clock' };
+  var VERSION = 1;
+  var PKG = 'io.github.zerogravitymeat.clocktopuscube';
+  var PLAY = 'https://play.google.com/store/apps/details?id=' + PKG;
+
+  var langs = (navigator.languages || [navigator.language || 'en']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
+  var lang = langs.filter(function (l) { return T[l]; })[0] || 'en';
+  var t = T[lang];
+  document.documentElement.lang = lang;
+  function fill(s, v) { return s.replace(/\{(\w+)\}/g, function (_, k) { return v[k]; }); }
+  function $(id) { return document.getElementById(id); }
+
+  function fmt(ms) {
+    var cs = Math.floor(ms / 10), s = Math.floor(cs / 100), c = cs % 100, m = Math.floor(s / 60);
+    var sec = m ? String(s % 60).padStart(2, '0') : String(s);
+    return (m ? m + ':' : '') + sec + '.' + String(c).padStart(2, '0');
+  }
+  // [ms, 0 없음 / 1 +2 / 2 DNF] → 계산용 값 (DNF는 Infinity)
+  function value(x) { return x[1] === 2 ? Infinity : x[0] + (x[1] === 1 ? 2000 : 0); }
+  function timeText(x) { return x[1] === 2 ? 'DNF' : fmt(value(x)) + (x[1] === 1 ? '+' : ''); }
+  // WCA ao5: 가장 빠른 것 · 가장 느린 것을 빼고 셋의 평균, 0.01초 아래는 버린다
+  function result(e, f) {
+    var v = e.t.map(value);
+    if (f === 'single') return v[0];
+    var s = v.slice().sort(function (a, b) { return a - b; });
+    var mid = s.slice(1, 4);
+    if (mid.some(function (x) { return x === Infinity; })) return Infinity;
+    return Math.floor((mid[0] + mid[1] + mid[2]) / 30) * 10;
+  }
+
+  function fail(title, text) {
+    $('failTitle').textContent = title; $('failText').textContent = text; $('fail').hidden = false;
+  }
+
+  function decode(payload) {
+    var b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Response(stream).text().then(JSON.parse);
+  }
+
+  function valid(c) {
+    if (!c || typeof c !== 'object' || typeof c.v !== 'number') return false;
+    if (c.v > VERSION) return true;
+    var n = { single: 1, ao5: 5 }[c.f];
+    if (!PUZZLES[c.p] || !n) return false;
+    if (!Array.isArray(c.s) || c.s.length !== n) return false;
+    if (!Array.isArray(c.r) || !c.r.length || c.r.length > 8) return false;
+    return c.r.every(function (e) {
+      return e && typeof e.n === 'string' && Array.isArray(e.t) && e.t.length === n &&
+        e.t.every(function (x) { return Array.isArray(x) && typeof x[0] === 'number' && typeof x[1] === 'number'; });
+    }) && c.s.every(function (s) { return typeof s === 'string'; });
+  }
+
+  function render(c, payload) {
+    var puzzle = PUZZLES[c.p];
+    var host = c.r[0];
+    document.title = fill(t.title, { name: host.n, puzzle: puzzle });
+    $('title').textContent = document.title;
+    $('meta').textContent = [c.f === 'ao5' ? t.ao5 : t.single, c.insp > 0 ? fill(t.insp, { s: c.insp }) : t.noInsp].join(' · ');
+    $('open').textContent = t.open;
+    $('get').textContent = t.get;
+    $('scrTitle').textContent = t.scr;
+    $('resTitle').textContent = t.res;
+    $('note').textContent = t.note;
+
+    var android = /Android/i.test(navigator.userAgent);
+    $('open').href = android
+      ? 'intent://c#' + payload + '#Intent;scheme=clocktopuscube;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end'
+      : 'clocktopuscube://c#' + payload;
+
+    var list = $('scrambles');
+    c.s.forEach(function (s, i) {
+      var row = document.createElement('div'); row.className = 'scr';
+      var no = document.createElement('span'); no.className = 'no'; no.textContent = (i + 1);
+      var code = document.createElement('code'); code.textContent = s;
+      var btn = document.createElement('button'); btn.className = 'copy'; btn.type = 'button'; btn.textContent = t.copy;
+      btn.onclick = function () {
+        navigator.clipboard.writeText(s).then(function () {
+          btn.textContent = t.copied; setTimeout(function () { btn.textContent = t.copy; }, 1500);
+        });
+      };
+      row.append(no, code, btn); list.appendChild(row);
+    });
+
+    var shown = !c.hide;
+    function entries() {
+      var box = $('entries'); box.textContent = '';
+      var rows = c.r.map(function (e) { return { e: e, r: result(e, c.f) }; });
+      if (shown) rows.sort(function (a, b) { return a.r - b.r; });
+      rows.forEach(function (x) {
+        var rank = 1 + rows.filter(function (y) { return y.r < x.r; }).length;
+        var div = document.createElement('div'); div.className = 'entry';
+        var top = document.createElement('div'); top.className = 'row';
+        var left = document.createElement('span');
+        if (shown) {
+          var r = document.createElement('span'); r.className = 'rank' + (rank === 1 ? ' first' : ''); r.textContent = '#' + rank;
+          left.appendChild(r);
+        }
+        left.appendChild(document.createTextNode(x.e.n + (x.e.src === 'smart' ? ' · ' + t.smart : x.e.src === 'manual' ? ' · ' + t.manual : '')));
+        var right = document.createElement('span');
+        right.textContent = shown ? (x.r === Infinity ? 'DNF' : fmt(x.r)) : t.hidden;
+        if (!shown) right.className = 'hidden';
+        top.append(left, right); div.appendChild(top);
+        if (shown && c.f === 'ao5') {
+          var times = document.createElement('div'); times.className = 'times';
+          times.textContent = x.e.t.map(timeText).join('  ');
+          div.appendChild(times);
+        }
+        box.appendChild(div);
+      });
+      $('reveal').hidden = shown;
+    }
+    $('reveal').textContent = t.reveal;
+    $('reveal').onclick = function () { shown = true; entries(); };
+    entries();
+    $('view').hidden = false;
+  }
+
+  function load() {
+    $('view').hidden = true; $('fail').hidden = true;
+    ['scrambles', 'entries'].forEach(function (id) { $(id).textContent = ''; });
+    var payload = location.hash.slice(1);
+    if (!payload || !/^[A-Za-z0-9_-]+$/.test(payload) || typeof DecompressionStream === 'undefined') {
+      fail(t.broken, t.brokenText); return;
+    }
+    decode(payload).then(function (c) {
+      if (!valid(c)) { fail(t.broken, t.brokenText); return; }
+      if (c.v > VERSION) { fail(t.newer, t.newerText); return; }
+      render(c, payload);
+    }).catch(function () { fail(t.broken, t.brokenText); });
+  }
+  window.addEventListener('hashchange', load);
+  load();
+})();
+</script>
+</body>
+</html>
